@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const releaseKey = 'gao-kexin.approved-copy-release.2026-11-15.v4';
+  const releaseKey = 'gao-kexin.approved-copy-release.2026-11-29.v5';
   const draftKey = 'gao-kexin.home.bio-draft.v1';
   const blocksKey = 'gao-kexin.home.bio-blocks.v1';
   const sectionsKey = 'gao-kexin.section-copy-drafts.v1';
@@ -21,7 +21,7 @@
     "Blog is where I think in public: how a question takes shape and how new information changes an earlier view."
   ],
   "newBioBlocks": [
-    "Hi! I'm GAO Kexin (pronounced kuh-sheen), a computer science undergraduate at HKUST. I’m currently a UROP student in the Pervasive Intelligence Lab, led by Prof. Song Guo.",
+    "Hi! I'm GAO Kexin (pronounced kuh-sheen), a computer science undergraduate at HKUST. I’m currently a research assistant in the Pervasive Intelligence Lab, led by Prof. Song Guo.",
     "I’m interested in embodied intelligence: how intelligent systems understand their environments and act within them. I’m currently exploring how to evaluate vision-language-action models and world action models—which capabilities a test measures, and what its results actually establish.",
     "Previously, during an internship at a fundraising advisory firm, I built AI agents to identify embodied-AI startups and match them with investors. I also build tools for my own learning and everyday work, refining them through use.",
     "I built this website to connect with you, so feel free to reach out:)",
@@ -89,6 +89,38 @@
     const formats = JSON.parse(writes.get(formatsKey) || original[formatsKey] || '{}');
     let corrected = false;
     let formatted = false;
+    // Update the role in saved introduction drafts without replacing other edits.
+    const oldRole = 'UROP student', newRole = 'research assistant';
+    const updateRole = text => typeof text === 'string' ? text.replaceAll(oldRole, newRole) : text;
+    const bioDraft = writes.get(draftKey) || original[draftKey];
+    if (updateRole(bioDraft) !== bioDraft) writes.set(draftKey, updateRole(bioDraft));
+    const bioBlocks = JSON.parse(writes.get(blocksKey) || original[blocksKey] || 'null');
+    if (bioBlocks && Array.isArray(bioBlocks.blocks)) {
+      const before = JSON.stringify(bioBlocks);
+      bioBlocks.text = updateRole(bioBlocks.text);
+      bioBlocks.blocks.forEach(block => { block.text = updateRole(block.text); });
+      const after = JSON.stringify(bioBlocks);
+      if (after !== before) writes.set(blocksKey, after);
+    }
+    for (const [key, format] of Object.entries(formats)) {
+      if (!key.startsWith('bio:') || typeof format?.text !== 'string') continue;
+      while (format.text.includes(oldRole)) {
+        const start = format.text.indexOf(oldRole), end = start + oldRole.length;
+        const delta = newRole.length - oldRole.length;
+        const shift = position => position <= start ? position : position >= end ? position + delta : start + Math.min(position - start, newRole.length);
+        format.text = format.text.slice(0, start) + newRole + format.text.slice(end);
+        for (const kind of ['marks', 'headings']) {
+          if (Array.isArray(format[kind])) format[kind] = format[kind]
+            .map(range => ({ ...range, start: shift(range.start), end: shift(range.end) }))
+            .filter(range => range.end > range.start);
+        }
+        if (typeof format.html === 'string') {
+          if (format.html.includes(oldRole)) format.html = format.html.replace(oldRole, newRole);
+          else delete format.html;
+        }
+        formatted = true;
+      }
+    }
     for (const [key, correction] of Object.entries(approved.sectionCorrections)) {
       const before = sections[key];
       if (typeof before !== 'string') continue;
