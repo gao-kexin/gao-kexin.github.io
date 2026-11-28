@@ -51,17 +51,19 @@
   --link-underline-width: calc(1px / var(--editorial-scale, 1));
   --link-underline-hover-width: calc(2px / var(--editorial-scale, 1));
 }
-.split-layout :is(a[href], .section-open, .reading-action, .project-close, .section-close,
+.split-layout :is(a[href]:not([data-navigation-visual]), .section-open, .reading-action, .project-close, .section-close,
   [data-project-open-label], .portrait-contacts button, .contact-actions button) {
   color: inherit !important;
   opacity: 1;
   text-decoration-color: currentColor !important;
   text-decoration-thickness: var(--link-underline-width);
   text-underline-offset: .22em;
-  transition: text-decoration-thickness 120ms ease;
+  /* Weight and underline switch in the same frame, including on pointer exit. */
+  transition: none;
 }
-.split-layout :is(a[href], .section-open, .reading-action, .project-close, .section-close,
-  [data-project-open-label], .portrait-contacts button, .contact-actions button):is(:hover, :focus-visible) {
+/* Image links delegate feedback to their text action; the artwork stays unchanged. */
+.split-layout :is(a[href]:not([data-navigation-visual]), .section-open, .reading-action, .project-close, .section-close,
+  [data-project-open-label], .portrait-contacts button, .contact-actions button):is(:hover, :focus-visible, [data-area-hover]) {
   color: inherit !important;
   opacity: 1;
   font-weight: 700;
@@ -77,12 +79,6 @@
   display: none !important;
 }
 [data-navigation-area] :is([contenteditable="true"], [data-section-copy-status], [data-project-draft-status]) { cursor: text; }
-/* Only the action resolved for the pointer receives the area's hover feedback. */
-[data-area-action][data-area-hover] {
-  font-weight: 700;
-  text-decoration-line: underline;
-  text-decoration-thickness: var(--link-underline-hover-width);
-}
 @media (prefers-reduced-motion: reduce) {
   .project-detail-top, .section-detail-top,
   .split-layout :is(a[href], button) { transition: none; }
