@@ -166,7 +166,7 @@
           else frame.contentWindow?.postMessage({ type: 'mindmap-demo-open' }, location.origin);
         }
         if (key === 'adhd' && !readerFrame.hasAttribute('src')) readerFrame.src = readerURL.href;
-        if (key === 'todo' && !todoFrame.hasAttribute('src')) todoFrame.src = './demos/todo.html?v=parent-glass';
+        if (key === 'todo' && !todoFrame.hasAttribute('src')) todoFrame.src = './demos/todo.html?v=short-feedback-3';
       }
     });
   }));
