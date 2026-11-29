@@ -26,7 +26,14 @@ function shade(index, depth) {
   const blend=1-Math.exp(-Math.max(0,depth)/3);
   return 'rgba('+base.map((c,i)=>Math.round(c+(light[i]-c)*blend)).join(',')+',0.9215686275)';
 }
-let groups = [{id:'watching',title:'Watching list',items:[]}];
+let groups = [
+  ['Watching list', 2], ['Today', 3], ['Later', 2],
+  ['Research', 2], ['Homework', 3], ['...', 2]
+].map(([title, count], index) => ({
+  id: index === 0 ? 'watching' : crypto.randomUUID(),
+  title,
+  items: Array.from({ length: count }, () => ({ id: crypto.randomUUID(), text: '' }))
+}));
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey));
   const previousFormat = Array.isArray(stored);
