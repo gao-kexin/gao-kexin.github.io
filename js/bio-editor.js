@@ -4,6 +4,11 @@
   const display = document.querySelector('.bio-display');
   const status = document.getElementById('bio-draft-status');
   if (!source || !display || !status) return;
+  const readingMode = document.documentElement.dataset.readingMode === 'true';
+  function showStatus(text) {
+    status.hidden = readingMode;
+    status.textContent = readingMode ? '' : text;
+  }
   const draftKey = 'gao-kexin.home.bio-draft.v1';
   const editedKey = 'gao-kexin.home.bio-draft.edited';
   const blocksKey = 'gao-kexin.home.bio-blocks.v1';
@@ -89,9 +94,9 @@
       localStorage.setItem(draftKey, source.value);
       localStorage.setItem(editedKey, 'true');
       localStorage.setItem(blocksKey, JSON.stringify({ text: source.value, blocks }));
-      status.textContent = '草稿已保存 · 仅当前浏览器可见';
+      showStatus('草稿已保存 · 仅当前浏览器可见');
     } catch {
-      status.textContent = '此浏览器无法保存草稿，请复制文字后再离开';
+      showStatus('此浏览器无法保存草稿，请复制文字后再离开');
     }
   }
   const fragment = document.createDocumentFragment();
@@ -152,5 +157,5 @@
   });
   source.hidden = true;
   display.hidden = false;
-  status.textContent = savedDraft ? '草稿已保存 · 仅当前浏览器可见' : 'Click the text to edit · drafts save in this browser';
+  showStatus(savedDraft ? '草稿已保存 · 仅当前浏览器可见' : 'Click the text to edit · drafts save in this browser');
 })();

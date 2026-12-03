@@ -5,6 +5,7 @@
   const languageKey = 'gao-kexin.projects.language.v1';
   const fields = [...document.querySelectorAll('[data-copy-key]')];
   const statuses = [...document.querySelectorAll('[data-section-copy-status]')];
+  const readingMode = document.documentElement.dataset.readingMode === 'true';
   const emphasis = /\b(top-down|bottom-up)\b/gi;
   const richSources = new WeakMap(fields.filter(element => element.hasAttribute('data-copy-rich'))
     .map(element => [element, { text: element.textContent, html: element.innerHTML }]));
@@ -29,7 +30,10 @@
     zh: { idle: '点击文字即可修改 · 自动保存为当前浏览器草稿', saved: '草稿已保存 · 仅当前浏览器', failed: '无法保存草稿，请先复制文字。' },
   };
   function showStatus(kind) {
-    statuses.forEach(element => { element.textContent = messages[language][kind]; });
+    statuses.forEach(element => {
+      element.hidden = readingMode;
+      element.textContent = readingMode ? '' : messages[language][kind];
+    });
   }
 
   // Preserve published article structure and safe inline formatting across edits.

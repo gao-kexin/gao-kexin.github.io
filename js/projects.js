@@ -63,10 +63,14 @@
   readerURL.searchParams.set('url', new URL('./demos/adhd-reader/openvla.pdf', location.href).href);
 
   function status(saved = false, failed = false) {
+    const readingMode = document.documentElement.dataset.readingMode === 'true';
     const text = failed ? (language === 'zh' ? '无法保存草稿，请先复制文字。' : 'Draft could not be saved. Please copy your text.')
       : saved ? (language === 'zh' ? '草稿已保存 · 仅当前浏览器' : 'Draft saved · in this browser')
       : (language === 'zh' ? '点击文字即可修改 · 自动保存为当前浏览器草稿' : 'Click the text to edit · drafts save in this browser');
-    document.querySelectorAll('[data-project-draft-status]').forEach(el => { el.textContent = text; });
+    document.querySelectorAll('[data-project-draft-status]').forEach(el => {
+      el.hidden = readingMode;
+      el.textContent = readingMode ? '' : text;
+    });
   }
   function applyLanguage() {
     section.lang = language === 'zh' ? 'zh-CN' : 'en';

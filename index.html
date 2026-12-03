@@ -56,10 +56,10 @@ if (location.hash) history.replaceState(null, '', location.pathname + location.s
 <script defer="" src="./js/section-navigation.js?v=scroll-overlay"></script>
 <script defer="" src="./js/template.js?v=stable-first-paint"></script>
 <script defer="" src="./js/home-scrollbar.js?v=scroll-overlay"></script>
-<script defer="" src="./js/bio-editor.js?v=purpose-labels"></script>
+<script defer="" src="./js/bio-editor.js?v=public-copy-status"></script>
 <script defer="" src="./js/detail-controller.js?v=smooth-details"></script>
-<script defer="" src="./js/projects.js?v=short-todo-feedback"></script>
-<script defer="" src="./js/section-copy.js?v=rich-articles"></script>
+<script defer="" src="./js/projects.js?v=public-copy-status"></script>
+<script defer="" src="./js/section-copy.js?v=public-copy-status"></script>
 <script defer="" src="./js/section-details.js?v=reading-lists"></script>
 <script defer src="./js/overview-navigation.js?v=isolated-navigation"></script>
 </head>
@@ -198,7 +198,7 @@ Mind Maps — how I learn: mapping the big picture, connecting ideas, and making
 
 Blog — a place to think in writing, explore questions, and revisit my views as I learn.</textarea>
 <div class="bio-tools">
-<span id="bio-draft-status" class="bio-draft-status" role="status" aria-live="polite">修改会保存为当前浏览器的草稿</span>
+<span id="bio-draft-status" class="bio-draft-status" role="status" aria-live="polite" hidden></span>
 </div>
 </div>
 </div>
@@ -235,7 +235,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 <div class="mindset-overview-action"><a class="section-open" href="#taste-blog" data-section-link data-section-open="blogs" aria-controls="taste-blog-detail">Read article</a></div>
 </article>
 <div class="section-mobile-detail" data-section-mobile-detail="mindset" hidden></div>
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </section>
 <section aria-labelledby="research-title" class="section home-section" id="research">
 <hr class="double"/>
@@ -256,7 +256,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 </article>
 <div class="mindset-overview-action"><button type="button" class="section-open" data-section-open="research" aria-controls="research-detail">Read more</button></div>
 <div class="section-mobile-detail" data-section-mobile-detail="research" hidden></div>
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </section>
 <section aria-labelledby="projects-title" class="section home-section" id="projects">
 <hr class="double"/>
@@ -294,7 +294,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 <div class="project-card-links"><button type="button" data-project-open="todo" data-project-open-label>View project</button></div>
 </article>
 </div>
-<p class="project-copy-status" data-project-draft-status role="status">Click the text to edit · drafts save in this browser</p>
+<p class="project-copy-status" data-project-draft-status role="status" hidden></p>
 <div id="project-mobile-detail" class="project-mobile-detail" hidden></div>
 </section>
 <section aria-labelledby="maps-title" class="section home-section" id="maps">
@@ -317,7 +317,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 <div class="course-notes reading-list">
 <article class="reading-row">
 <h3 data-copy-key="notes.nlp.title">Natural Language Processing Notes </h3>
-<a class="reading-action" href="https://github.com/julyseaweed/HKUST-COMP4221-Natural-Language-Processing-Minsmaps" target="_blank" rel="noopener" aria-label="View notes: Natural Language Processing Notes">View notes</a>
+<a class="reading-action" href="https://github.com/julyseaweed/HKUST-COMP4221-Natural-Language-Processing-Mindmaps" target="_blank" rel="noopener" aria-label="View notes: Natural Language Processing Notes">View notes</a>
 </article>
 <article class="reading-row">
 <h3 data-copy-key="notes.ml.title">Machine Learning Notes (Not Complete)</h3>
@@ -325,7 +325,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 </article>
 </div>
 <div class="section-mobile-detail" data-section-mobile-detail="maps" hidden></div>
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </section>
 <section aria-labelledby="blogs-title" class="section home-section" id="blogs">
 <hr class="double"/>
@@ -345,7 +345,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 </article>
 </div>
 <div class="section-mobile-detail" data-section-mobile-detail="blogs" hidden></div>
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </section>
 </main>
 </div>
@@ -364,7 +364,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 <p class="project-demo-version" data-project-text="mindmap.versionNote">Simplified browser version</p>
 <p class="project-demo-hint" data-project-text="mindmap.hint">Select a node. Enter adds a sibling; Tab adds a child. Double-click to edit. Backspace to delete. You can also use the buttons below.</p>
 <iframe id="mindmap-demo-frame" class="project-demo-frame" title="Interactive Mindmap editor" data-src="./demos/mindmap.html" loading="lazy"></iframe>
-<p class="project-copy-status" data-project-draft-status role="status">Click the text to edit · drafts save in this browser</p>
+<p class="project-copy-status" data-project-draft-status role="status" hidden></p>
 </article>
 <article id="adhd-project-detail" class="project-detail" tabindex="-1" aria-labelledby="adhd-detail-title" hidden>
 <div class="project-detail-top"><button class="project-close" type="button">Close ×</button></div>
@@ -414,7 +414,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 <p data-copy-key="mindset.limits.p3" data-copy-emphasis data-copy-rich>My hands-on research experience is still limited, particularly in embodied intelligence. My current survey gives me a <em>top-down</em> way to frame questions about evaluating VLAs and world action models. I now want to take one of those questions into a focused research project: work through implementation choices, design experiments, and investigate what the results actually establish. Through that <em>bottom-up</em> experience, I hope to develop better judgment about which distinctions matter—and learn to make progress while parts of the picture remain unclear.</p>
 </div>
 
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </article>
 <article id="research-detail" class="section-detail" data-section-detail="research" tabindex="-1" aria-labelledby="research-detail-title" hidden>
 <div class="section-detail-top"><button class="section-close" type="button" data-section-close>Close ×</button></div>
@@ -438,14 +438,14 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 <p><strong data-copy-key="research.dimensions.statusLabel">Status:</strong> <span data-copy-key="research.dimensions.status">Early-stage survey. I have a literature pool, research questions, and a working structure; systematic reading and evidence checks are ongoing.</span></p>
 <p><strong data-copy-key="research.dimensions.nextLabel">Next:</strong> <span data-copy-key="research.dimensions.next">Compare the experimental evidence and refine the scope, then take one focused question into a hands-on project.</span></p>
 </div>
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </article>
 <article id="maps-detail" class="section-detail" data-section-detail="maps" tabindex="-1" aria-labelledby="maps-detail-title" hidden>
 <div class="section-detail-top"><button class="section-close" type="button" data-section-close>Close ×</button><a class="detail-link" href="./maps/Research-Map-EN.html" target="_blank" rel="noopener">Open full map</a></div>
 <h2 id="maps-detail-title" data-copy-key="maps.research.title">AI Map</h2>
 <p data-copy-key="maps.research.hint">Choose a capability or an evolution path to begin. Drag to explore, use the zoom controls, and select a node to read its context and sources.</p>
 <iframe id="research-map-frame" class="research-map-frame" title="Interactive AI Map" data-lazy-src="./maps/Research-Map-EN.html?embedded=1" allow="fullscreen"></iframe>
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </article>
 <article id="taste-blog-detail" class="section-detail" data-section-detail="blogs" tabindex="-1" aria-labelledby="taste-blog-title" hidden>
 <div class="section-detail-top"><button class="section-close" type="button" data-section-close>Close ×</button></div>
@@ -487,7 +487,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 <li id="taste-reference-6"><strong>Xiaojun Zhang’s interview with Saining Xie</strong>, episode 133, published March 16, 2026. The official research taste chapter begins at 02:43:55. <a href="https://www.xiaoyuzhoufm.com/episode/69b77577f8b8079bfa8eb837" rel="noopener noreferrer" target="_blank">Podcast episode</a></li>
 </ol>
 </div>
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </article>
 <article id="blog-second-detail" class="section-detail" data-section-detail="blogs" tabindex="-1" aria-labelledby="blog-second-title" hidden>
 <div class="section-detail-top"><button class="section-close" type="button" data-section-close>Close ×</button></div>
@@ -515,7 +515,7 @@ Blog — a place to think in writing, explore questions, and revisit my views as
 <p>This also changed how I think about execution. Strong execution helps move a plan forward. A good question can change what is worth executing in the first place. It’s a bold thing for an intern to say, but I now think the person who asks the better question usually moves more than the person who simply works harder. Even so, doing anything well takes two things: looking up at the sky and keeping your feet on the ground. So I still need both.</p>
 
 <p>I don’t know how far these observations generalize. But they have changed what I pay attention to. When I meet a new field, a company, or a paper, I first ask what question it is really answering, and whether its last answer holds.</p></div>
-<p class="section-copy-status" data-section-copy-status></p>
+<p class="section-copy-status" data-section-copy-status hidden></p>
 </article>
 </aside>
 </div>
