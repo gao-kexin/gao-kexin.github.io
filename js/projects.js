@@ -25,25 +25,22 @@
       "mindmap.story": "I’m a heavy mind-map user. I build the big picture one branch at a time, and every branch is a small win, so I’m completely hooked. That loop is the whole point, so the app is built to keep it fast: I can add branches without leaving the keyboard.",
       "mindmap.math": "Because my notes often mix ideas with math, both nodes and connection labels render LaTeX in place—whether inline or as display equations. Everything stays local on my machine, works offline, and exports cleanly to Markdown or typeset PDF so a map can feed directly into the rest of my learning.",
       "mindmap.demoTitle": "Interactive demo",
-      "mindmap.hint": "Select a node. Enter adds a sibling; Tab adds a child. Double-click to edit. Backspace to delete. You can also use the buttons below.",
       "adhd.story": "I wanted a reader that helps me stay with the text without taking away the rest of the page. Click a line to move the guide, or use the arrow keys to keep reading. Select text to highlight, underline, comment, or look up a word. Annotations save back into the PDF, so I can open them in other PDF readers too. There is a Chrome version for everyday reading and a companion add-on for Zotero.",
       "adhd.demoTitle": "Interactive demo",
       "adhd.hint": "Click a line, then use ↑, ↓ or Enter to follow the text. Select words to annotate. ",
       "todo.story": "Tasks live in colored topic columns, and links get their own Watching list. It’s a Windows app that saves everything as local Markdown and can collapse to a floating circle when it’s in the way.\n",
       "todo.demoTitle": "Interactive demo",
       "todo.hint": "Type in a card and press Enter for another. Click the circle to complete it or drag its handle to move it. Scroll sideways to see more topics.",
-      "mindmap.versionNote": "Simplified browser version",
       "adhd.versionNote": "Simplified browser version",
       "todo.versionNote": "Simplified browser version"
     },
     zh: {
-      'mindmap.versionNote': '浏览器简化版', 'adhd.versionNote': '浏览器简化版', 'todo.versionNote': '浏览器简化版',
+      'adhd.versionNote': '浏览器简化版', 'todo.versionNote': '浏览器简化版',
       'mindmap.title': 'Mindmap',
       'mindmap.card': '被 XMind 七百多一年的订阅费劝退后，我选了个非常“省事”的办法：自己搓一个。审美自己定，细节自己磨。几百张导图用下来，最挑剔的用户一直是我。现在也能渲染 LaTeX 公式了，毕竟我的笔记很少只有文字。',
       'mindmap.story': '我用思维导图建立一个领域的全景，再把问题、概念和它们的关系逐层展开。用得多，对工具的意见也就多。于是，我做了一个合自己审美、也合自己习惯的编辑器。现在已经用它画了几百张导图。反馈流程非常短：发现哪里不顺手，就转头去找开发者。开发者也是我。',
       "mindmap.math": "节点和连线文字现在支持行内及独立的 LaTeX 公式。我可以把公式和解释它的思路放在一起，直接编辑源码，结束编辑后显示排版好的公式，导出 PDF 时也保留公式排版。这些功能都可以离线使用。",
       'mindmap.demoTitle': '交互演示',
-      'mindmap.hint': '选中节点，Enter 添加同级，Tab 添加子节点，双击编辑文字。也可以用下方的按钮操作。',
       'adhd.title': 'ADHD Reader', "adhd.note": "同一段读到第三遍，我开始觉得需要升级的也许不只是意志力。于是做了一个逐行引导的 PDF 阅读器：当前这一行清楚一点，旁边的文字安静一点。顺手做的标注，也能跟着 PDF 一起走。", "adhd.story": "我想要一个能帮我跟住文字、又不把整页内容藏起来的阅读器。点击哪一行，引导就停在哪里；上下键和 Enter 接着往下读。划词后可以高亮、加下划线、写评论或查中文释义，标注还能保存回 PDF，在别的阅读器里继续看。日常阅读用 Chrome 版本，论文工作流里则有配套的 Zotero 插件。", "adhd.demoTitle": "交互演示", "adhd.hint": "点击一行，再用 ↑、↓ 或 Enter 逐行阅读；选中文字可以标注。这里放了 OpenVLA，也可以打开你自己的 PDF。",
       'todo.title': 'To-do',
       'todo.note': '一款放在 Windows 桌面上的小清单。想到什么就直接写进色块，换个主题就拖过去，做完点一下圆圈。',
@@ -168,7 +165,7 @@
       element: details[key], section: 'projects', kind: 'project', label: detailNames[key], opener: button,
       onReveal() {
         if (key === 'mindmap') {
-          if (!frame.hasAttribute('src')) frame.src = `./demos/mindmap.html?lang=${language}&v=math-demo`;
+          if (!frame.hasAttribute('src')) frame.src = `./demos/mindmap.html?lang=${language}&v=resize-parity`;
           else frame.contentWindow?.postMessage({ type: 'mindmap-demo-open' }, location.origin);
         }
         if (key === 'adhd' && !readerFrame.hasAttribute('src')) readerFrame.src = readerURL.href;

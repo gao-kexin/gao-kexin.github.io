@@ -1,3 +1,4 @@
+import { attachNodeResizeHandle } from './node-resize.mjs';
 import { editorCommand } from './editor-command.mjs';
 import { initializeMathFonts, withFormattedText } from './vendor/mindmap/formatted-text.mjs';
 import { addNode, deleteNode, moveNode, reorderNode, visibleNodes, layoutTree, descendants, NODE_STYLE } from './vendor/mindmap/core.mjs?v=math-demo';
@@ -19,8 +20,8 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
   const messages = {
     en: {
       untitled: 'Untitled map', root: 'Start with an idea', question: 'Ask a good question', try: 'Try something', learn: 'Make it better',
-      math: `Generalized advantage estimation\n${gaeFormula}`,
-      child: 'Child', sibling: 'Sibling', outline: 'Outline', showOutline: 'Show outline', hideOutline: 'Hide outline',
+      math: gaeFormula,
+      resizeColumn: 'Resize node column', child: 'Child', sibling: 'Sibling', outline: 'Outline', showOutline: 'Show outline', hideOutline: 'Hide outline',
       undo: 'Undo', redo: 'Redo', edit: 'Edit node', remove: 'Delete branch', fit: 'Fit map', zoomIn: 'Zoom in', zoomOut: 'Zoom out', more: 'More node actions',
       dark: 'Dark mode', light: 'Light mode', font: 'Switch font', nodeText: 'Node text', empty: 'Untitled idea',
       selected: text => `Selected: ${text}`, added: 'New node. Type your idea.',
@@ -30,8 +31,8 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     },
     zh: {
       untitled: '未命名导图', root: '从一个想法开始', question: '先问一个好问题', try: '动手试试看', learn: '让它更好一点',
-      math: `广义优势估计\n${gaeFormula}`,
-      child: '子节点', sibling: '同级', outline: '大纲', showOutline: '打开大纲', hideOutline: '关闭大纲',
+      math: gaeFormula,
+      resizeColumn: '调整节点列宽', child: '子节点', sibling: '同级', outline: '大纲', showOutline: '打开大纲', hideOutline: '关闭大纲',
       undo: '撤销', redo: '重做', edit: '编辑节点', remove: '删除分支', fit: '适应画布', zoomIn: '放大', zoomOut: '缩小', more: '更多节点操作',
       dark: '深色模式', light: '浅色模式', font: '切换字体', nodeText: '节点文字', empty: '未命名想法',
       selected: text => `已选择：${text}`, added: '新节点，写下你的想法。',
@@ -59,7 +60,14 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
       seen.add(id); pending.push(...clean[id].children.map(child => [child, depth + 1]));
     }
     if (seen.size !== entries.length) return null;
-    return { nodes: clean, selected: Object.hasOwn(clean, value.selected) ? value.selected : 'root' };
+    const widths = value.columnWidths ?? {};
+    if (!widths || typeof widths !== 'object' || Array.isArray(widths)) return null;
+    const columnWidths = {};
+    for (const [depth, width] of Object.entries(widths)) {
+      if (!/^(0|[1-9]\d{0,2})$/.test(depth) || Number(depth) > 128 || !Number.isFinite(width) || width < NODE_STYLE.minWidth || width > NODE_STYLE.maxWidth) return null;
+      columnWidths[depth] = width;
+    }
+    return { nodes: clean, columnWidths, selected: Object.hasOwn(clean, value.selected) ? value.selected : 'root' };
   }
   function readSession() {
     try {
@@ -91,6 +99,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     };
   }
   let nodes = savedSession?.nodes || seed();
+  let columnWidths = savedSession?.columnWidths || {}, columnResize = null;
   function matchesSeed(template) {
     const original = Object.entries(template);
     return Object.keys(nodes).length === original.length && original.every(([id, item]) => {
@@ -103,14 +112,17 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
   const previousSeed = seed();
   delete previousSeed.math;
   previousSeed.root.children = ['question', 'try', 'learn'];
-  if (savedSession && !past.length && !future.length && matchesSeed(previousSeed)) nodes = seed();
-  const isSeedMap = () => matchesSeed(seed());
+  const previousMathSeed = seed();
+  previousMathSeed.math.text = `${language === 'zh' ? '广义优势估计' : 'Generalized advantage estimation'}\n${gaeFormula}`;
+  if (savedSession && !past.length && !future.length && !Object.keys(columnWidths).length && (matchesSeed(previousSeed) || matchesSeed(previousMathSeed))) nodes = seed();
+  const isSeedMap = () => !Object.keys(columnWidths).length && matchesSeed(seed());
   const canRestoreView = !!savedSession?.view && !isSeedMap();
   let needsInitialFit = !canRestoreView;
   let canvasSize = canRestoreView ? savedSession.canvasSize : null;
   if (canRestoreView) view = savedSession.view;
   const documentName = () => nodes.root.text.replace(/\s+/g, ' ').trim().slice(0, 200) || t().untitled;
-  const documentModel = () => ({ format: 'inkmap', version: 1, id: 'portfolio-demo', title: documentName(), rootId: 'root', nodes });
+  const documentModel = () => ({ format: 'inkmap', version: 1, id: 'portfolio-demo', title: documentName(), rootId: 'root', nodes,
+    columnWidths: columnResize ? { ...columnWidths, [columnResize.depth]: columnResize.width } : columnWidths });
   if (savedSession) {
     document.documentElement.dataset.theme = savedSession.theme;
     document.documentElement.dataset.font = savedSession.font;
@@ -122,7 +134,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     clearTimeout(saveTimer); saveTimer = null;
     try {
       const pendingEdit = editing && !editing.fresh && nodes[editing.id]?.text !== editing.original;
-      const value = { version: 1, nodes, selected, serial, past: (pendingEdit ? [...past, editing.before] : past).slice(-100), future: pendingEdit ? [] : future,
+      const value = { version: 1, nodes, columnWidths, selected, serial, past: (pendingEdit ? [...past, editing.before] : past).slice(-100), future: pendingEdit ? [] : future,
         view: isSeedMap() ? null : view, language, theme: document.documentElement.dataset.theme, font: document.documentElement.dataset.font,
         outline: !$('outline').hidden, canvasSize };
       let text = JSON.stringify(value);
@@ -140,7 +152,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
   function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(persistSession, 100); }
   window.addEventListener('pagehide', persistSession);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persistSession(); });
-  const snapshot = () => ({ nodes: copy(nodes), selected });
+  const snapshot = () => ({ nodes: copy(nodes), columnWidths: { ...columnWidths }, selected });
   const announce = text => { $('announcement').textContent = text; };
   function remember(before = snapshot()) {
     past.push(before);
@@ -178,7 +190,9 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
   }
   function render() {
     const ordered = layout(), keep = new Set(ordered.map(node => node.id));
-    for (const element of [...nodeLayer.children]) if (!keep.has(element.dataset.id)) element.remove();
+    for (const element of [...nodeLayer.children]) if (!keep.has(element.dataset.id)) {
+      const handle = element.querySelector('.node-resize-handle'); element.remove(); handle?.disposeResize();
+    }
     for (const node of ordered) {
       const box = boxes.get(node.id);
       let element = nodeLayer.querySelector(`[data-id="${node.id}"]`);
@@ -196,6 +210,8 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
       element.tabIndex = -1;
       Object.assign(element.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
       if (editing?.id === node.id) {
+        const handle = element.querySelector('.node-resize-handle');
+        if (handle) { handle.remove(); handle.disposeResize(); }
         if (!element.querySelector('textarea')) {
           const textarea = document.createElement('textarea');
           textarea.className = 'node-editor'; textarea.maxLength = 8000; textarea.rows = 1;
@@ -330,7 +346,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     finishEdit(false);
     const from = redo ? future : past, to = redo ? past : future;
     if (!from.length) return;
-    to.push(snapshot()); rememberAnchor(); const next = from.pop(); nodes = next.nodes; selected = next.selected;
+    to.push(snapshot()); rememberAnchor(); const next = from.pop(); nodes = next.nodes; columnWidths = next.columnWidths || {}; selected = next.selected;
     render(); revealSelection(); focusNode(); announce(redo ? t().redone : t().restored);
   }
   function applyView() {
@@ -367,14 +383,58 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     } else if (resized) revealSelection();
   }
   function zoom(factor, point = { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 }) {
-    if (drag?.active) return;
+    if (drag?.active || columnResize) return;
     const next = Math.max(.05, Math.min(2.5, view.scale * factor));
     view.x = point.x - (point.x - view.x) * next / view.scale;
     view.y = point.y - (point.y - view.y) * next / view.scale;
     view.scale = next; applyView();
   }
   function labelButton(id, label, title = label) { $(id).setAttribute('aria-label', label); $(id).title = title; }
+  function renderResizeHandles() {
+    for (const element of nodeLayer.children) {
+      const id = element.dataset.id;
+      let handle = element.querySelector('.node-resize-handle');
+      if (id !== selected || editing) {
+        if (handle) { handle.remove(); handle.disposeResize(); }
+        continue;
+      }
+      if (!handle) {
+        handle = document.createElement('div'); handle.className = 'node-resize-handle';
+        handle.setAttribute('role', 'separator'); handle.tabIndex = 0;
+        handle.setAttribute('aria-orientation', 'vertical'); element.append(handle);
+        handle.disposeResize = attachNodeResizeHandle(handle, {
+          getState: () => ({ width: boxes.get(id).width, scale: view.scale,
+            minWidth: boxes.get(id).depth === 0 ? NODE_STYLE.rootMinWidth : NODE_STYLE.minWidth, maxWidth: NODE_STYLE.maxWidth }),
+          onStart: () => {
+            finishEdit(false); cancelGestures(); closeNodeMenu();
+            const box = boxes.get(id);
+            columnResize = { id, depth: box.depth, width: box.width, initialWidth: box.width, before: snapshot() };
+          },
+          onPreview: width => {
+            if (!columnResize || columnResize.width === width) return;
+            rememberAnchor(); columnResize.width = width; render();
+          },
+          onCommit: width => {
+            const active = columnResize;
+            if (!active) return;
+            rememberAnchor(); columnResize = null;
+            if (width !== active.initialWidth && columnWidths[active.depth] !== width) {
+              remember(active.before); columnWidths = { ...columnWidths, [active.depth]: width };
+            }
+            render();
+          },
+          onCancel: () => { if (columnResize) { rememberAnchor(); columnResize = null; render(); } }
+        });
+      }
+      const box = boxes.get(id);
+      handle.setAttribute('aria-label', t().resizeColumn);
+      handle.setAttribute('aria-valuemin', box.depth === 0 ? NODE_STYLE.rootMinWidth : NODE_STYLE.minWidth);
+      handle.setAttribute('aria-valuemax', NODE_STYLE.maxWidth);
+      handle.setAttribute('aria-valuenow', box.width);
+    }
+  }
   function updateNodeActions() {
+    renderResizeHandles();
     $('delete-node').disabled = selected === 'root';
     $('fold-node').disabled = !nodes[selected]?.children.length;
     const foldLabel = nodes[selected]?.collapsed ? t().expand : t().collapse;
@@ -426,7 +486,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     if (wasDragging) render(); persistSession();
   }
   canvas.addEventListener('pointerdown', event => {
-    if (event.target.closest('textarea, button, .selection-toolbar, .node-menu, .canvas-bottom')) return;
+    if (columnResize || event.target.closest('textarea, button, .node-resize-handle, .selection-toolbar, .node-menu, .canvas-bottom')) return;
     const target = event.target.closest('.mind-node');
     if (target) {
       if (event.button !== 0) return;
@@ -471,15 +531,15 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
   window.addEventListener('blur', cancelGestures);
   window.addEventListener('resize', cancelGestures);
   canvas.addEventListener('click', event => { if (ignoreDragClick) { event.preventDefault(); event.stopPropagation(); ignoreDragClick = false; } }, true);
-  canvas.addEventListener('dblclick', event => { if (event.target.closest('textarea, button')) return; const node = event.target.closest('.mind-node'); if (node) beginEdit(node.dataset.id); });
+  canvas.addEventListener('dblclick', event => { if (event.target.closest('textarea, button, .node-resize-handle')) return; const node = event.target.closest('.mind-node'); if (node) beginEdit(node.dataset.id); });
   canvas.addEventListener('wheel', event => {
-    event.preventDefault(); if (drag?.active) return;
+    event.preventDefault(); if (drag?.active || columnResize) return;
     const rect = canvas.getBoundingClientRect();
     if (event.ctrlKey || event.metaKey) zoom(Math.exp(-event.deltaY * .00625), { x: event.clientX - rect.left, y: event.clientY - rect.top });
     else { view.x -= event.shiftKey ? event.deltaY : event.deltaX; view.y -= event.shiftKey ? 0 : event.deltaY; applyView(); }
   }, { passive: false });
   window.addEventListener('keydown', event => {
-    if (event.isComposing || event.keyCode === 229) return;
+    if (columnResize || event.isComposing || event.keyCode === 229) return;
     if (!$('node-menu').hidden) {
       if (event.key === 'Escape') { event.preventDefault(); closeNodeMenu(true); return; }
       if (event.target.closest('#node-menu')) {

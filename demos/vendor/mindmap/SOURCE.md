@@ -36,3 +36,9 @@ The embedded UI follows the corresponding controls in `src/App.tsx`. Preserve it
 KaTeX 0.19.1, its fonts, and its MIT license are bundled in `../katex/`; the demo does not request a third-party CDN.
 
 The initial formula node shows Generalized Advantage Estimation and its TD residual, from Schulman et al., [Equation 16 and its definition](https://arxiv.org/html/1506.02438v6#S3). Only untouched earlier seed maps are refreshed; user edits and undo history are preserved.
+
+## Column-width interaction parity
+
+`../../node-resize.mjs` adapts the pinned `src/NodeResizeHandle.tsx` to the buildless browser UI. The selected node’s right-edge handle changes the whole depth column, scales pointer movement with canvas zoom, supports 10 px arrow-key steps (50 px with Shift), and cancels on Escape, pointer cancellation, or focus loss. A completed drag is one undo step; `columnWidths` is retained in history, session restoration, and subsequent node operations. Handle styles follow `src/node-media.css`.
+
+The embedded demo omits the added version label and long shortcut paragraph. Its default math node contains the equation itself.
