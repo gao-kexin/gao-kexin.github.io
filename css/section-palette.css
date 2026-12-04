@@ -75,12 +75,8 @@ html { scrollbar-color: #88888888 transparent; }
 .portrait-contacts > span { color: inherit; }
 .portrait-contacts :is(a, button) { text-decoration-color: currentColor; }
 
-/* Key the blue sky out of the original photograph, preserving the existing
-   crop, face and jacket. The circular frame remains a separate crisp outline. */
-.portrait-filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
-#profile .avatar-photo {
-  filter: url("#portrait-sky-key");
-}
+/* The portrait crop and transparency are prepared before publication. */
+#profile .avatar-photo-source { display: block; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .split-panel-right { transition: none; }
 }
