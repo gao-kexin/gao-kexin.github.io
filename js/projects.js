@@ -17,12 +17,13 @@
   const defaults = {
     en: {
       "mindmap.title": "Kexin's Mindmap",
-      "mindmap.card": "I was paying 700+ CNY for XMind every year. Then I built my own, to my taste and my workflow, polished by the pickiest user I know: myself. Hundreds of maps later, it’s still the first thing I open when I need to think.",
+      "mindmap.card": "I was paying 700+ CNY for XMind every year. Then I built my own, to my taste and my workflow, polished by the pickiest user I know: myself. Hundreds of maps later, it’s still the first thing I open when I need to think. It now renders LaTeX formulas too, because my notes rarely stop at words.",
       "adhd.title": "ADHD Reader",
       "adhd.note": "Reading the same paragraph for the third time felt like a feature nobody had asked for. So I built a reader that locks onto one line at a time and keeps me there. The paper is still hard, but at least now I’m the one reading it.\n",
       "todo.title": "Kexin's To-Do",
       "todo.note": "I kept losing the thought I was about to write down. So I built a small to-do window that lives on my desktop and outsourced my prefrontal cortex to it. Life got a lot easier.\n",
       "mindmap.story": "I’m a heavy mind-map user. I build the big picture one branch at a time, and every branch is a small win, so I’m completely hooked. That loop is the whole point, so the app is built to keep it fast: I can add branches without leaving the keyboard. And because a map is only useful if it feeds the rest of my learning, maps stay on my machine and export to PDF and Markdown.",
+      "mindmap.math": "Nodes and connection labels now support inline and display LaTeX formulas. I can keep equations beside the ideas they explain, edit the source in place, and preserve the typesetting when I export a PDF. It all works offline.",
       "mindmap.demoTitle": "Interactive demo",
       "mindmap.hint": "Select a node. Enter adds a sibling; Tab adds a child. Double-click to edit. Backspace to delete. You can also use the buttons below.",
       "adhd.story": "I wanted a reader that helps me stay with the text without taking away the rest of the page. Click a line to move the guide, or use the arrow keys to keep reading. Select text to highlight, underline, comment, or look up a word. Annotations save back into the PDF, so I can open them in other PDF readers too. There is a Chrome version for everyday reading and a companion add-on for Zotero.",
@@ -38,8 +39,9 @@
     zh: {
       'mindmap.versionNote': '浏览器简化版', 'adhd.versionNote': '浏览器简化版', 'todo.versionNote': '浏览器简化版',
       'mindmap.title': 'Mindmap',
-      'mindmap.card': '被 XMind 七百多一年的订阅费劝退后，我选了个非常“省事”的办法：自己搓一个。审美自己定，细节自己磨。几百张导图用下来，最挑剔的用户一直是我。',
+      'mindmap.card': '被 XMind 七百多一年的订阅费劝退后，我选了个非常“省事”的办法：自己搓一个。审美自己定，细节自己磨。几百张导图用下来，最挑剔的用户一直是我。现在也能渲染 LaTeX 公式了，毕竟我的笔记很少只有文字。',
       'mindmap.story': '我用思维导图建立一个领域的全景，再把问题、概念和它们的关系逐层展开。用得多，对工具的意见也就多。于是，我做了一个合自己审美、也合自己习惯的编辑器。现在已经用它画了几百张导图。反馈流程非常短：发现哪里不顺手，就转头去找开发者。开发者也是我。',
+      "mindmap.math": "节点和连线文字现在支持行内及独立的 LaTeX 公式。我可以把公式和解释它的思路放在一起，直接编辑源码，结束编辑后显示排版好的公式，导出 PDF 时也保留公式排版。这些功能都可以离线使用。",
       'mindmap.demoTitle': '交互演示',
       'mindmap.hint': '选中节点，Enter 添加同级，Tab 添加子节点，双击编辑文字。也可以用下方的按钮操作。',
       'adhd.title': 'ADHD Reader', "adhd.note": "同一段读到第三遍，我开始觉得需要升级的也许不只是意志力。于是做了一个逐行引导的 PDF 阅读器：当前这一行清楚一点，旁边的文字安静一点。顺手做的标注，也能跟着 PDF 一起走。", "adhd.story": "我想要一个能帮我跟住文字、又不把整页内容藏起来的阅读器。点击哪一行，引导就停在哪里；上下键和 Enter 接着往下读。划词后可以高亮、加下划线、写评论或查中文释义，标注还能保存回 PDF，在别的阅读器里继续看。日常阅读用 Chrome 版本，论文工作流里则有配套的 Zotero 插件。", "adhd.demoTitle": "交互演示", "adhd.hint": "点击一行，再用 ↑、↓ 或 Enter 逐行阅读；选中文字可以标注。这里放了 OpenVLA，也可以打开你自己的 PDF。",
