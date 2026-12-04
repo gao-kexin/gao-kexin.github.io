@@ -1,0 +1,7 @@
+.formatted-text { display: block; font-size: var(--node-font-size); line-height: var(--node-line-height); font-weight: 400; font-style: normal; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; line-break: strict; text-spacing-trim: space-all; text-autospace: no-autospace; }
+.formatted-text .katex { font-size: 1em; line-height: 1.5; }
+.formatted-text .katex-display { margin: 0; }
+.formatted-text .katex-display > .katex { white-space: normal; }
+.math-formula { display: inline-block; white-space: normal; overflow-wrap: normal; line-height: normal; max-width: 100%; }
+.math-display { display: block; }
+.text-measure-host { position: fixed; left: -100000px; top: 0; visibility: hidden; pointer-events: none; contain: layout style; width: max-content; }

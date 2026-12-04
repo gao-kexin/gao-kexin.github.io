@@ -1,16 +1,25 @@
 import { editorCommand } from './editor-command.mjs';
-import { addNode, deleteNode, moveNode, reorderNode, visibleNodes, layoutTree, descendants, NODE_STYLE } from './vendor/mindmap/core.mjs';
+import { initializeMathFonts, withFormattedText } from './vendor/mindmap/formatted-text.mjs';
+import { addNode, deleteNode, moveNode, reorderNode, visibleNodes, layoutTree, descendants, NODE_STYLE } from './vendor/mindmap/core.mjs?v=math-demo';
 import { treeConnector } from './vendor/mindmap/tree-connectors.mjs';
 import { resolveNodeDrop } from './vendor/mindmap/node-drag.mjs';
+
+await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW Classico"')]);
 
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const canvas = $('canvas'), world = $('world'), nodeLayer = $('nodes'), edges = $('edges');
   const copy = value => structuredClone(value);
+  // Generalized Advantage Estimation, Schulman et al., Eq. 16: https://arxiv.org/abs/1506.02438
+  const gaeFormula = String.raw`$$\begin{aligned}
+\hat{A}^{\mathrm{GAE}(\gamma,\lambda)}_t &= \sum_{l=0}^{\infty}(\gamma\lambda)^l\delta^V_{t+l} \\
+\delta^V_t &= r_t+\gamma V(s_{t+1})-V(s_t)
+\end{aligned}$$`;
   const messages = {
     en: {
       untitled: 'Untitled map', root: 'Start with an idea', question: 'Ask a good question', try: 'Try something', learn: 'Make it better',
+      math: `Generalized advantage estimation\n${gaeFormula}`,
       child: 'Child', sibling: 'Sibling', outline: 'Outline', showOutline: 'Show outline', hideOutline: 'Hide outline',
       undo: 'Undo', redo: 'Redo', edit: 'Edit node', remove: 'Delete branch', fit: 'Fit map', zoomIn: 'Zoom in', zoomOut: 'Zoom out', more: 'More node actions',
       dark: 'Dark mode', light: 'Light mode', font: 'Switch font', nodeText: 'Node text', empty: 'Untitled idea',
@@ -21,6 +30,7 @@ import { resolveNodeDrop } from './vendor/mindmap/node-drag.mjs';
     },
     zh: {
       untitled: '未命名导图', root: '从一个想法开始', question: '先问一个好问题', try: '动手试试看', learn: '让它更好一点',
+      math: `广义优势估计\n${gaeFormula}`,
       child: '子节点', sibling: '同级', outline: '大纲', showOutline: '打开大纲', hideOutline: '关闭大纲',
       undo: '撤销', redo: '重做', edit: '编辑节点', remove: '删除分支', fit: '适应画布', zoomIn: '放大', zoomOut: '缩小', more: '更多节点操作',
       dark: '深色模式', light: '浅色模式', font: '切换字体', nodeText: '节点文字', empty: '未命名想法',
@@ -40,7 +50,7 @@ import { resolveNodeDrop } from './vendor/mindmap/node-drag.mjs';
     for (const [id, node] of entries) {
       if (!/^[a-z][a-z0-9-]{0,79}$/.test(id) || ['constructor', 'prototype'].includes(id) || !node || node.id !== id || typeof node.text !== 'string' || node.text.length > 8000 || !Array.isArray(node.children) || node.children.length > 2000 || node.children.some(child => typeof child !== 'string' || !Object.hasOwn(value.nodes, child))) return null;
       clean[id] = { id, text: node.text, children: [...node.children], collapsed: node.collapsed === true };
-      if (['root', 'question', 'try', 'learn'].includes(node.seedKey)) clean[id].seedKey = node.seedKey;
+      if (['root', 'question', 'try', 'learn', 'math'].includes(node.seedKey)) clean[id].seedKey = node.seedKey;
     }
     const seen = new Set(), pending = [['root', 0]];
     while (pending.length) {
@@ -73,21 +83,28 @@ import { resolveNodeDrop } from './vendor/mindmap/node-drag.mjs';
   const measureContext = document.createElement('canvas').getContext('2d');
   function seed() {
     return {
-      root: { id: 'root', text: t().root, seedKey: 'root', children: ['question', 'try', 'learn'] },
+      root: { id: 'root', text: t().root, seedKey: 'root', children: ['question', 'try', 'learn', 'math'] },
       question: { id: 'question', text: t().question, seedKey: 'question', children: [] },
       try: { id: 'try', text: t().try, seedKey: 'try', children: [] },
       learn: { id: 'learn', text: t().learn, seedKey: 'learn', children: [] },
+      math: { id: 'math', text: t().math, seedKey: 'math', children: [] },
     };
   }
   let nodes = savedSession?.nodes || seed();
-  function isSeedMap() {
-    const original = Object.entries(seed());
+  function matchesSeed(template) {
+    const original = Object.entries(template);
     return Object.keys(nodes).length === original.length && original.every(([id, item]) => {
       const node = nodes[id];
       return node && !node.collapsed && node.text === item.text && node.children.length === item.children.length &&
         node.children.every((child, index) => child === item.children[index]);
     });
   }
+  // Refresh only untouched old examples; never replace a visitor's work or undo history.
+  const previousSeed = seed();
+  delete previousSeed.math;
+  previousSeed.root.children = ['question', 'try', 'learn'];
+  if (savedSession && !past.length && !future.length && matchesSeed(previousSeed)) nodes = seed();
+  const isSeedMap = () => matchesSeed(seed());
   const canRestoreView = !!savedSession?.view && !isSeedMap();
   let needsInitialFit = !canRestoreView;
   let canvasSize = canRestoreView ? savedSession.canvasSize : null;
@@ -136,11 +153,17 @@ import { resolveNodeDrop } from './vendor/mindmap/node-drag.mjs';
     const box = boxes.get(selected);
     if (box) anchor = { id: selected, x: box.x, y: box.y };
   }
+  let measureFont, formattedMeasure;
   function layout() {
-    measureContext.font = `${NODE_STYLE.fontSize}px ${getComputedStyle(canvas).fontFamily}`;
-    const measure = text => text.split(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff00-\uffef])/u)
-      .reduce((width, run) => width + measureContext.measureText(run).width, 0);
-    const result = layoutTree(documentModel(), measure, editing ? { nodeId: editing.id, segment: 0 } : undefined);
+    const font = getComputedStyle(canvas).fontFamily;
+    if (measureFont !== font) {
+      measureFont = font;
+      measureContext.font = `${NODE_STYLE.fontSize}px ${font}`;
+      const measure = text => text.split(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff00-\uffef])/u)
+        .reduce((width, run) => width + measureContext.measureText(run).width, 0);
+      formattedMeasure = withFormattedText(measure, font);
+    }
+    const result = layoutTree(documentModel(), formattedMeasure, editing ? { nodeId: editing.id, segment: 0 } : undefined);
     boxes = new Map(Object.entries(result.boxes));
     bounds = { width: result.width, height: result.height };
     if (anchor) {
@@ -184,7 +207,17 @@ import { resolveNodeDrop } from './vendor/mindmap/node-drag.mjs';
       } else {
         let label = element.querySelector('.node-text');
         if (!label) { label = document.createElement('span'); label.className = 'node-text'; element.replaceChildren(label); }
-        label.replaceChildren(...box.lines.map(line => { const row = document.createElement('span'); row.textContent = line || '\u00a0'; return row; }));
+        const formatted = box.content[0]?.formatted;
+        if (formatted) {
+          if (label.dataset.renderedHtml !== formatted.html) {
+            const content = document.createElement('span'); content.className = 'formatted-text';
+            content.innerHTML = formatted.html;
+            label.replaceChildren(content); label.dataset.renderedHtml = formatted.html;
+          }
+        } else {
+          delete label.dataset.renderedHtml;
+          label.replaceChildren(...box.lines.map(line => { const row = document.createElement('span'); row.textContent = line || '\u00a0'; return row; }));
+        }
         if (node.children.length) {
           let toggle = element.querySelector('.node-fold');
           if (!toggle) { toggle = document.createElement('button'); toggle.className = 'node-fold'; toggle.type = 'button'; toggle.addEventListener('click', event => { event.stopPropagation(); toggleBranch(node.id); }); element.append(toggle); }

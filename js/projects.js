@@ -17,13 +17,13 @@
   const defaults = {
     en: {
       "mindmap.title": "Kexin's Mindmap",
-      "mindmap.card": "I was paying 700+ CNY for XMind every year. Then I built my own, to my taste and my workflow, polished by the pickiest user I know: myself. Hundreds of maps later, it’s still the first thing I open when I need to think. It now renders LaTeX formulas too, because my notes rarely stop at words.",
+      "mindmap.card": "I was paying 700+ CNY for XMind every year. Then I built my own—keyboard-first, LaTeX-ready, and polished by the pickiest user I know: myself. Hundreds of maps later, it’s still the first thing I open when I need to think.",
       "adhd.title": "ADHD Reader",
       "adhd.note": "Reading the same paragraph for the third time felt like a feature nobody had asked for. So I built a reader that locks onto one line at a time and keeps me there. The paper is still hard, but at least now I’m the one reading it.\n",
       "todo.title": "Kexin's To-Do",
       "todo.note": "I kept losing the thought I was about to write down. So I built a small to-do window that lives on my desktop and outsourced my prefrontal cortex to it. Life got a lot easier.\n",
-      "mindmap.story": "I’m a heavy mind-map user. I build the big picture one branch at a time, and every branch is a small win, so I’m completely hooked. That loop is the whole point, so the app is built to keep it fast: I can add branches without leaving the keyboard. And because a map is only useful if it feeds the rest of my learning, maps stay on my machine and export to PDF and Markdown.",
-      "mindmap.math": "Nodes and connection labels now support inline and display LaTeX formulas. I can keep equations beside the ideas they explain, edit the source in place, and preserve the typesetting when I export a PDF. It all works offline.",
+      "mindmap.story": "I’m a heavy mind-map user. I build the big picture one branch at a time, and every branch is a small win, so I’m completely hooked. That loop is the whole point, so the app is built to keep it fast: I can add branches without leaving the keyboard.",
+      "mindmap.math": "Because my notes often mix ideas with math, both nodes and connection labels render LaTeX in place—whether inline or as display equations. Everything stays local on my machine, works offline, and exports cleanly to Markdown or typeset PDF so a map can feed directly into the rest of my learning.",
       "mindmap.demoTitle": "Interactive demo",
       "mindmap.hint": "Select a node. Enter adds a sibling; Tab adds a child. Double-click to edit. Backspace to delete. You can also use the buttons below.",
       "adhd.story": "I wanted a reader that helps me stay with the text without taking away the rest of the page. Click a line to move the guide, or use the arrow keys to keep reading. Select text to highlight, underline, comment, or look up a word. Annotations save back into the PDF, so I can open them in other PDF readers too. There is a Chrome version for everyday reading and a companion add-on for Zotero.",
@@ -168,7 +168,7 @@
       element: details[key], section: 'projects', kind: 'project', label: detailNames[key], opener: button,
       onReveal() {
         if (key === 'mindmap') {
-          if (!frame.hasAttribute('src')) frame.src = `./demos/mindmap.html?lang=${language}&v=centered-seed`;
+          if (!frame.hasAttribute('src')) frame.src = `./demos/mindmap.html?lang=${language}&v=math-demo`;
           else frame.contentWindow?.postMessage({ type: 'mindmap-demo-open' }, location.origin);
         }
         if (key === 'adhd' && !readerFrame.hasAttribute('src')) readerFrame.src = readerURL.href;

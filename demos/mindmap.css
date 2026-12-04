@@ -1,6 +1,6 @@
 @font-face{font-family:"URW Classico";src:url("../fonts/URWClassico-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"NeverMind";src:url("./assets/NeverMind-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
-:root{color-scheme:light;--paper:#fff;--surface:#fff;--ink:#171717;--node-ink:#111;--secondary:#777;--line:#e9e9e9;--line-faint:#f3f3f3;--border:#dedede;--hover:#f3f3f3;--selected:#ececec;--font:"URW Classico","PMingLiU",serif}
+:root{--node-font-size:14px;--node-line-height:21px;color-scheme:light;--paper:#fff;--surface:#fff;--ink:#171717;--node-ink:#111;--secondary:#777;--line:#e9e9e9;--line-faint:#f3f3f3;--border:#dedede;--hover:#f3f3f3;--selected:#ececec;--font:"URW Classico","PMingLiU",serif}
 html[data-theme=dark]{color-scheme:dark;--paper:#191919;--surface:#202020;--ink:#e5e2db;--node-ink:#e5e2db;--secondary:#b0aca5;--line:#333230;--line-faint:#272624;--border:#45433f;--hover:#2b2a28;--selected:#35332f}
 html[data-font=sans]{--font:"NeverMind","Microsoft YaHei","PingFang SC",sans-serif}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--border) var(--surface)}

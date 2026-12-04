@@ -411,10 +411,16 @@ export function layoutTree(doc, measure = text => [...text].reduce((width, char)
   for (const node of visibleNodes(doc)) {
     const minimum = node.id === doc.rootId ? NODE_STYLE.rootMinWidth : NODE_STYLE.minWidth;
     // Size columns from unwrapped text, not shorter wrapped lines that would wrap again.
-    const textWidth = Math.min(NODE_STYLE.maxAutoWidth, Math.max(...getTextSegments(node).flatMap(text => text.split('\n')).map(measure)) + NODE_STYLE.insetX);
+    let minimumMathWidth = 0;
+    const textWidth = Math.min(NODE_STYLE.maxAutoWidth, Math.max(...getTextSegments(node).map((text, index) => {
+      const formatted = editing?.nodeId === node.id && editing.segment === index ? null : measure.formatted?.(text);
+      minimumMathWidth = Math.max(minimumMathWidth, formatted?.minimumWidth ?? 0);
+      return formatted?.width ?? Math.max(...text.split('\n').map(measure));
+    })) + NODE_STYLE.insetX);
     const requested = doc.columnWidths?.[String(node.depth)];
     const imageWidth = Math.max(0, ...(node.images ?? []).map(image => image.width + NODE_STYLE.insetX));
-    maxWidth[node.depth] = Math.max(maxWidth[node.depth] || 0, minimum, requested ?? textWidth, imageWidth);
+    const automaticWidth = Math.max(textWidth, Math.min(NODE_STYLE.maxWidth, minimumMathWidth + NODE_STYLE.insetX));
+    maxWidth[node.depth] = Math.max(maxWidth[node.depth] || 0, minimum, requested ?? automaticWidth, imageWidth);
   }
   const size = (id, depth) => {
     const node = doc.nodes[id];
@@ -422,8 +428,9 @@ export function layoutTree(doc, measure = text => [...text].reduce((width, char)
     const images = (node.images ?? []).map(image => ({ id: image.id, width: image.width, height: image.height }));
     const content = getTextSegments(node).flatMap((text, index) => {
       const reserveEmpty = !images.length || (editing?.nodeId === id && editing.segment === index);
-      const lines = text || reserveEmpty ? wrapText(text, width - NODE_STYLE.insetX, measure) : [];
-      const block = { kind: 'text', index, text, lines, height: lines.length * NODE_STYLE.lineHeight };
+      const formatted = editing?.nodeId === id && editing.segment === index ? null : measure.formatted?.(text, width - NODE_STYLE.insetX);
+      const lines = !formatted && (text || reserveEmpty) ? wrapText(text, width - NODE_STYLE.insetX, measure) : [];
+      const block = { kind: 'text', index, text, lines, height: formatted?.height ?? lines.length * NODE_STYLE.lineHeight, ...(formatted ? { formatted } : {}) };
       return images[index] ? [block, { kind: 'image', ...images[index] }] : [block];
     });
     const textBlocks = content.filter(block => block.kind === 'text');
