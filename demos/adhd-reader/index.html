@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fafafa"><meta name="description" content="Read and annotate PDFs with a line-by-line reading guide."><title>ADHD Reader</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./assets/app.css?v=english-ui-1"><script>
-// Start the bundled sample while the reader module is downloading.
+// Warm the visible page, never the complete 13 MB PDF.
 const sampleURL = new URLSearchParams(location.search).get('url');
-if (sampleURL) {
-  const sample = new URL(sampleURL, location.href);
-  if (sample.origin === location.origin && sample.pathname.endsWith('/openvla.pdf')) {
+if (sampleURL && new URL(sampleURL, location.href).href === new URL('./openvla.pdf', location.href).href) {
+  for (const [file, as] of [['1.webp', 'image'], ['1.data', 'fetch']]) {
     const preload = document.createElement('link');
-    preload.rel = 'preload'; preload.as = 'fetch'; preload.crossOrigin = 'anonymous'; preload.href = sample.href;
+    preload.rel = 'preload'; preload.as = as; preload.href = './openvla-pages/' + file;
+    if (as === 'fetch') preload.crossOrigin = 'anonymous';
     document.head.append(preload);
   }
 }
@@ -22,4 +22,4 @@ if (sampleURL) {
 <dialog id="comment-dialog"><form method="dialog"><div class="panel-heading"><h2>Comment</h2><button class="icon-button" value="cancel" aria-label="Cancel" data-icon="close"></button></div><blockquote id="comment-quote"></blockquote><textarea id="comment-text" placeholder="Comment" rows="5" aria-label="Comment text"></textarea><div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button id="comment-save" type="button" class="primary">Save comment</button></div></form></dialog>
 <dialog id="password-dialog"><form><h2>Enter the PDF password</h2><input id="password" type="password" autocomplete="off" aria-label="PDF password"><div class="dialog-actions"><button type="button" id="password-cancel" class="secondary">Cancel</button><button class="primary">Open</button></div></form></dialog>
 <div id="busy" hidden><span class="spinner"></span><span id="busy-label">Opening…</span></div><div id="toast" role="status" hidden></div><input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
-</div><script type="module" src="./assets/app.js?v=english-ui-1"></script></body></html>
+</div><script type="module" src="./assets/app.js?v=range-open-1"></script></body></html>

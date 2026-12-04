@@ -58,7 +58,7 @@
   const readerFrame = document.getElementById('adhd-demo-frame');
   const todoFrame = document.getElementById('todo-demo-frame');
   const readerURL = new URL('./demos/adhd-reader/', location.href);
-  readerURL.searchParams.set('v', 'fast-display-1');
+  readerURL.searchParams.set('v', 'range-open-1');
   readerURL.searchParams.set('url', new URL('./demos/adhd-reader/openvla.pdf', location.href).href);
 
   function status(saved = false, failed = false) {

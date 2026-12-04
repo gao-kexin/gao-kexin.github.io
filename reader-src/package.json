@@ -1,0 +1,28 @@
+{
+  "name": "portfolio-adhd-reader",
+  "version": "0.1.21",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "franc": "6.2.0",
+    "iso-639-3": "3.0.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3"
+  },
+  "license": "UNLICENSED",
+  "description": "Local PDF reading with a persistent line guide and portable annotations.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/julyseaweed/adhd-reader-chrome.git"
+  }
+}
