@@ -1,7 +1,6 @@
 (() => {
   'use strict';
   const panel = document.querySelector('.split-panel-left');
-  const split = matchMedia('(min-width: 1000px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   if (!panel) return;
 
@@ -10,7 +9,7 @@
   let interactionTop = null;
 
   function verticalScrollTop() {
-    return split.matches ? panel.scrollTop : window.scrollY;
+    return panel.scrollTop;
   }
 
   function setActive(section) {
@@ -29,7 +28,7 @@
       interactionTop = null;
     }
     const bounds = panel.getBoundingClientRect();
-    const readingLine = (split.matches ? bounds.top : 0) + Math.min(72, (split.matches ? panel.clientHeight : innerHeight) * .14);
+    const readingLine = bounds.top + Math.min(72, panel.clientHeight * .14);
     let section = sections[0];
     for (const candidate of sections) {
       if (candidate.getBoundingClientRect().top <= readingLine) section = candidate;
@@ -55,8 +54,7 @@
       clearTimeout(unlockTimer);
       lockedSection = null;
       // An explicit click takes over from an unfinished guide-link scroll.
-      const scroller = split.matches ? panel : window;
-      scroller.scrollTo({ top: verticalScrollTop(), behavior: 'instant' });
+      panel.scrollTo({ top: verticalScrollTop(), behavior: 'instant' });
     }
     interactionTop = verticalScrollTop();
     setActive(section);
@@ -82,14 +80,10 @@
     heading.focus({ preventScroll: true });
     const top = target.getBoundingClientRect().top;
     const gap = 20;
-    if (split.matches) {
-      panel.scrollTo({
-        top: Math.max(0, panel.scrollTop + top - panel.getBoundingClientRect().top - panel.clientTop - gap),
-        behavior,
-      });
-    } else {
-      window.scrollTo({ top: Math.max(0, window.scrollY + top - gap), behavior });
-    }
+    panel.scrollTo({
+      top: Math.max(0, panel.scrollTop + top - panel.getBoundingClientRect().top - panel.clientTop - gap),
+      behavior,
+    });
     return true;
   }
 
@@ -99,6 +93,7 @@
     const id = link.hash.slice(1);
     if (!document.getElementById(id)) return;
     event.preventDefault();
+    if (link.closest('.split-panel-right') && !matchMedia('(min-width: 1600px)').matches) window.siteDetails?.close();
     if (scrollToSection(id, reducedMotion.matches ? 'auto' : 'smooth') && location.hash !== link.hash) {
       history.pushState(null, '', link.hash);
     }

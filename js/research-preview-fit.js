@@ -9,7 +9,7 @@
 
   const fit = () => {
     frame = 0;
-    if (matchMedia('(max-width: 848px)').matches) {
+    if (getComputedStyle(entry).gridTemplateColumns.split(' ').length === 1) {
       entry.style.removeProperty('--research-image-column');
       lastSignature = '';
       return;

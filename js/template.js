@@ -2,8 +2,6 @@
   'use strict';
   const metrics = JSON.parse(document.getElementById('layout-metrics').textContent);
   const slots = [...document.querySelectorAll('[data-copy]')];
-  const mobile = window.matchMedia('(max-width: 848px)');
-  const splitView = window.matchMedia('(min-width: 1000px)');
   const leftPanel = document.querySelector('.split-panel-left');
   const editorialSurface = document.querySelector('.editorial-surface');
   const fixed = new Set([0, 1, 2, 3]);
@@ -30,7 +28,8 @@
   function renderSlot(slot) {
     const index = Number(slot.dataset.copy);
     const record = metrics[index];
-    const reference = mobile.matches ? record.mobile : record.desktop;
+    const compact = editorialSurface.clientWidth <= 800;
+    const reference = compact ? record.mobile : record.desktop;
     const isLink = slot.parentElement.classList.contains('placeholder-link');
     const isHeading = record.tag === 'h1' || record.tag === 'h3';
     const isSection = record.tag === 'h2';
@@ -38,8 +37,8 @@
     if (isLink || isSection) slot.style.width = `${record.desktop.width}px`;
     // Use layout pixels so fitting the sheet into a panel does not rewrap it.
     const width = Math.max(1, slot.clientWidth);
-    const font = index === 4 ? (mobile.matches ? 24 : 32) : reference.font;
-    const leading = index === 4 ? (mobile.matches ? 32 : 40)
+    const font = index === 4 ? (compact ? 24 : 32) : reference.font;
+    const leading = index === 4 ? (compact ? 32 : 40)
       : isSection ? 16 : isFooter ? 16.5 : reference.line;
     const character = font === 13 ? 8.25 : isFooter ? 7.15 : font * .45;
     let lines = wrapWords(record.words, width, character, character);
@@ -66,12 +65,12 @@
     slot.replaceChildren(fragment);
   }
 
-  let resizeFrame, lastScale;
+  let resizeFrame, lastWidth;
   function layout() { slots.forEach(renderSlot); }
   function fitEditorialPanel() {
-    const scale = Number(getComputedStyle(editorialSurface).getPropertyValue('--editorial-scale')) || 1;
-    if (splitView.matches && scale === lastScale) return;
-    lastScale = scale;
+    const width = editorialSurface.clientWidth;
+    if (width === lastWidth) return;
+    lastWidth = width;
     layout();
     document.dispatchEvent(new Event('editorial:layout'));
   }
@@ -81,8 +80,6 @@
   }
   fitEditorialPanel();
   window.addEventListener('resize', scheduleLayout, {passive: true});
-  mobile.addEventListener('change', scheduleLayout);
-  splitView.addEventListener('change', scheduleLayout);
   new ResizeObserver(scheduleLayout).observe(leftPanel);
 
   // The reference ends in a 56px TV-static texture. Draw it locally;

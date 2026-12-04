@@ -4,17 +4,15 @@
   const right = document.querySelector('.split-panel-right');
   const details = [...document.querySelectorAll('.project-detail, .section-detail')];
   if (!layout || !right) return;
-  const desktop = matchMedia('(min-width: 1000px)');
+  const sideBySide = matchMedia('(min-width: 1600px)');
+  const left = document.querySelector('.split-panel-left');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const positions = new WeakMap();
   let active = null, revision = 0, animation = null, closeTimer;
 
   function place() {
     details.forEach(element => {
-      const slot = element.matches('.project-detail')
-        ? document.getElementById('project-mobile-detail')
-        : document.querySelector(`[data-section-mobile-detail="${element.dataset.sectionDetail}"]`);
-      const parent = desktop.matches ? right : slot;
+      const parent = right;
       if (parent && element.parentElement !== parent) {
         if (typeof parent.moveBefore === 'function') parent.moveBefore(element, null);
         else parent.append(element);
@@ -22,12 +20,15 @@
       element.hidden = element !== active?.element;
     });
     document.querySelectorAll('[data-section-mobile-detail], #project-mobile-detail').forEach(slot => {
-      slot.hidden = desktop.matches || ![...slot.children].some(element => !element.hidden);
+      slot.hidden = true;
     });
-    right.classList.toggle('has-section-details', desktop.matches && active?.kind === 'section');
-    right.classList.toggle('has-project-details', desktop.matches && active?.kind === 'project');
-    right.inert = !desktop.matches || !active;
+    right.classList.toggle('has-section-details', active?.kind === 'section');
+    right.classList.toggle('has-project-details', active?.kind === 'project');
+    right.inert = !active;
     right.setAttribute('aria-hidden', String(right.inert));
+    left.inert = !!active && !sideBySide.matches;
+    const scrollbar = layout.querySelector('.home-scrollbar');
+    if (scrollbar) scrollbar.inert = left.inert;
   }
   function expanded(element) {
     document.querySelectorAll('[data-section-open], [data-project-open]').forEach(button => {
@@ -44,7 +45,7 @@
     return animation.finished.catch(() => {});
   }
   function remember() {
-    if (active && desktop.matches) positions.set(active.element, right.scrollTop);
+    if (active) positions.set(active.element, right.scrollTop);
   }
   async function open(options) {
     const ticket = ++revision;
@@ -78,16 +79,12 @@
       });
     });
     const target = options.target || options.element;
-    if (desktop.matches) {
-      const top = target === options.element ? positions.get(options.element) || 0
-        : right.scrollTop + target.getBoundingClientRect().top - right.getBoundingClientRect().top - 28;
-      right.scrollTo({ top, behavior: 'instant' });
-    } else if (!reversing) {
-      target.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' });
-    }
+    const top = target === options.element ? positions.get(options.element) || 0
+      : right.scrollTop + target.getBoundingClientRect().top - right.getBoundingClientRect().top - 64;
+    right.scrollTo({ top, behavior: 'instant' });
     target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
-    if (switching || reversing || !desktop.matches) {
+    if (switching || reversing) {
       await fade(options.element, 1, 0, 230, from || { opacity: 0, transform: 'translateY(7px)' });
       if (ticket === revision) { animation?.cancel(); animation = null; }
     }
@@ -99,6 +96,9 @@
     remember();
     expanded(null);
     layout.dataset.detailsOpen = 'false';
+    left.inert = false;
+    const scrollbar = layout.querySelector('.home-scrollbar');
+    if (scrollbar) scrollbar.inert = false;
     right.inert = true;
     right.setAttribute('aria-hidden', 'true');
     active.element.inert = true;
@@ -111,13 +111,12 @@
       animation = null;
       active = null;
       place();
-      if (!desktop.matches) opener?.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'center' });
     }, reduced.matches ? 0 : 180);
   }
   document.querySelectorAll('[data-section-close], .project-close').forEach(button => button.addEventListener('click', close));
-  desktop.addEventListener('change', () => {
-    place();
-    if (desktop.matches && active) right.scrollTop = positions.get(active.element) || 0;
+  sideBySide.addEventListener('change', place);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && active) { event.preventDefault(); close(); }
   });
   window.siteDetails = { open, close };
   layout.dataset.detailsOpen = 'false';
