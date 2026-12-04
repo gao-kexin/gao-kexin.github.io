@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Try Mindmap</title>
-  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./vendor/mindmap/formatted-text.css">
-  <link rel="stylesheet" href="./mindmap.css?v=resize-parity">
-  <script type="module" src="./mindmap.js?v=resize-parity"></script>
+  <!-- mindmap-assets:start -->
+<link rel="preload" href="../fonts/URWClassico-Regular.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="./vendor/katex/fonts/KaTeX_Math-Italic.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="./vendor/katex/fonts/KaTeX_Main-Regular.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="./vendor/katex/fonts/KaTeX_Size2-Regular.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="stylesheet" href="./mindmap.bundle.css?v=87829aef055f">
+  <script type="module" src="./mindmap.bundle.js?v=0d3c26f7c729"></script>
+<!-- mindmap-assets:end -->
 </head>
 <body>
 <svg class="icon-defs" aria-hidden="true"><defs>
@@ -30,7 +34,7 @@
 </defs></svg>
 <div class="app">
   <header class="titlebar">
-    <div class="brand"><img src="./assets/mindmap-icon.png" width="27" height="27" alt=""><span>Kexin's Mindmap</span></div>
+    <div class="brand"><img src="./assets/mindmap-icon.webp" width="27" height="27" alt=""><span>Kexin's Mindmap</span></div>
     <div class="appearance-controls">
       <button class="icon-button font-toggle" id="font-toggle" type="button" aria-label="Switch font" title="Switch font"><svg><use href="#i-languages"/></svg></button>
       <button class="icon-button" id="theme-toggle" type="button" aria-label="Dark mode" title="Dark mode"><svg><use href="#i-moon"/></svg></button>
@@ -38,7 +42,7 @@
   </header>
   <header class="toolbar">
     <div class="file-section">
-      <div class="document-heading"><span id="document-title">Start with an idea</span></div>
+      <div class="document-heading"><span id="document-title"></span></div>
     </div>
     <div class="history-buttons">
       <button class="icon-button" id="undo" type="button" aria-label="Undo" title="Undo (Ctrl / ⌘ Z)" disabled><svg><use href="#i-undo"/></svg></button>

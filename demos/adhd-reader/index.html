@@ -1,5 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fafafa"><meta name="description" content="Read and annotate PDFs with a line-by-line reading guide."><title>ADHD Reader</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./assets/app.css?v=english-ui-1"></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fafafa"><meta name="description" content="Read and annotate PDFs with a line-by-line reading guide."><title>ADHD Reader</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./assets/app.css?v=english-ui-1"><script>
+// Start the bundled sample while the reader module is downloading.
+const sampleURL = new URLSearchParams(location.search).get('url');
+if (sampleURL) {
+  const sample = new URL(sampleURL, location.href);
+  if (sample.origin === location.origin && sample.pathname.endsWith('/openvla.pdf')) {
+    const preload = document.createElement('link');
+    preload.rel = 'preload'; preload.as = 'fetch'; preload.crossOrigin = 'anonymous'; preload.href = sample.href;
+    document.head.append(preload);
+  }
+}
+</script></head>
 <body><div id="app">
 <header class="topbar"><button class="brand" id="home" title="Files">ADHD Reader</button><div id="doc-title"></div><div class="header-actions"><button id="open" class="icon-button" title="Open PDF · Ctrl O" aria-label="Open PDF" data-icon="folder" hidden></button><button id="theme" class="icon-button" title="Dark mode" aria-label="Dark mode" data-icon="moon"></button><button id="settings-toggle" class="icon-button" title="Reading settings" aria-label="Reading settings" data-icon="sliders"></button><button id="save" class="primary small" aria-label="Save PDF" hidden><span data-icon="download"></span><span class="save-label">Save PDF</span><span id="dirty-dot" hidden>·</span></button></div></header>
 <main id="welcome"><div class="welcome-content"><button id="drop-zone" aria-label="Open or drop a PDF" title="Open or drop a PDF"><span class="open-label"><span data-icon="plus"></span>Open PDF</span></button><div id="recent-list"></div></div></main>

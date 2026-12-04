@@ -31,11 +31,11 @@ The embedded UI follows the corresponding controls in `src/App.tsx`. Preserve it
 
 ## Formula renderer
 
-`formatted-text.mjs` is `src/formatted-text.ts` from the pinned commit with TypeScript types removed and its KaTeX import redirected to the bundled browser module. Stylesheets load from `mindmap.html`. Font loading uses `Promise.allSettled` so a missing font cannot disable the editor. Rendering, measurement, caching, raw-source editing and literal fallback follow the desktop implementation.
+`formatted-text.mjs` is `src/formatted-text.ts` from the pinned commit with TypeScript types removed and its KaTeX import redirected to the bundled browser module. The website adapter paints immediately, loads only the font faces used by the visible formulas, and invalidates measurement caches when those fonts arrive. It does not wait for every KaTeX font before drawing. The generated stylesheet uses `font-display: swap`. Rendering, measurement, caching, raw-source editing and literal fallback otherwise follow the desktop implementation.
 
 KaTeX 0.19.1, its fonts, and its MIT license are bundled in `../katex/`; the demo does not request a third-party CDN.
 
-The initial formula node shows Generalized Advantage Estimation and its TD residual, from Schulman et al., [Equation 16 and its definition](https://arxiv.org/html/1506.02438v6#S3). Only untouched earlier seed maps are refreshed; user edits and undo history are preserved.
+The initial map has four empty nodes and one single-line Generalized Advantage Estimation formula, from Schulman et al., [Equation 16](https://arxiv.org/html/1506.02438v6#S3). `../../mindmap-seed.mjs` defines the example and identifies exact earlier defaults. Only untouched earlier seed maps are refreshed; user edits and undo history are preserved.
 
 ## Column-width interaction parity
 

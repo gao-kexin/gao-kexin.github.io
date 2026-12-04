@@ -58,7 +58,7 @@
   const readerFrame = document.getElementById('adhd-demo-frame');
   const todoFrame = document.getElementById('todo-demo-frame');
   const readerURL = new URL('./demos/adhd-reader/', location.href);
-  readerURL.searchParams.set('v', 'english-ui-1');
+  readerURL.searchParams.set('v', 'fast-display-1');
   readerURL.searchParams.set('url', new URL('./demos/adhd-reader/openvla.pdf', location.href).href);
 
   function status(saved = false, failed = false) {
@@ -161,15 +161,19 @@
   document.querySelectorAll('[data-project-open]').forEach(button => button.addEventListener('click', () => {
     const key = button.dataset.projectOpen;
     if (!details[key]) return;
+    const activeFrame = {mindmap:frame, adhd:readerFrame, todo:todoFrame}[key];
+    activeFrame.loading = 'eager';
+    if (!activeFrame.hasAttribute('src')) activeFrame.src = {
+      mindmap: `./demos/mindmap.html?lang=${language}&v=fast-display-1`,
+      adhd: readerURL.href,
+      todo: './demos/todo.html?v=fast-display-1'
+    }[key];
     window.siteDetails.open({
       element: details[key], section: 'projects', kind: 'project', label: detailNames[key], opener: button,
       onReveal() {
         if (key === 'mindmap') {
-          if (!frame.hasAttribute('src')) frame.src = `./demos/mindmap.html?lang=${language}&v=resize-parity`;
-          else frame.contentWindow?.postMessage({ type: 'mindmap-demo-open' }, location.origin);
+          frame.contentWindow?.postMessage({ type: 'mindmap-demo-open' }, location.origin);
         }
-        if (key === 'adhd' && !readerFrame.hasAttribute('src')) readerFrame.src = readerURL.href;
-        if (key === 'todo' && !todoFrame.hasAttribute('src')) todoFrame.src = './demos/todo.html?v=short-feedback-3';
       }
     });
   }));

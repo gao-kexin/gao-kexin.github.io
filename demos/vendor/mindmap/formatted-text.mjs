@@ -10,13 +10,6 @@ const escapeHtml = (text)=>text.replace(/[&<>"']/g, (char)=>({
             '"': '&quot;',
             "'": '&#39;'
         })[char]);
-let fontsReady = false;
-export async function initializeMathFonts() {
-    await Promise.allSettled([
-        ...document.fonts
-    ].filter((face)=>face.family.startsWith('KaTeX_')).map((face)=>face.load()));
-    fontsReady = true;
-}
 let probe;
 function measurementElement(font) {
     if (!probe?.isConnected) {
@@ -76,7 +69,6 @@ export function withFormattedText(measure, font) {
         return result;
     }
     measure.formatted = (text, width)=>{
-        if (!fontsReady) return null;
         const parts = parse(text);
         if (!parts) return null;
         const key = `${width ?? 'natural'}:${text}`;

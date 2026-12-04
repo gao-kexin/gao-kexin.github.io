@@ -1,11 +1,10 @@
 import { attachNodeResizeHandle } from './node-resize.mjs';
 import { editorCommand } from './editor-command.mjs';
-import { initializeMathFonts, withFormattedText } from './vendor/mindmap/formatted-text.mjs';
+import { withFormattedText } from './vendor/mindmap/formatted-text.mjs';
+import { createSeed, isPreviousSeed, SAMPLE_FORMULA } from './mindmap-seed.mjs';
 import { addNode, deleteNode, moveNode, reorderNode, visibleNodes, layoutTree, descendants, NODE_STYLE } from './vendor/mindmap/core.mjs?v=math-demo';
 import { treeConnector } from './vendor/mindmap/tree-connectors.mjs';
 import { resolveNodeDrop } from './vendor/mindmap/node-drag.mjs';
-
-await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW Classico"')]);
 
 (() => {
   'use strict';
@@ -13,13 +12,10 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
   const canvas = $('canvas'), world = $('world'), nodeLayer = $('nodes'), edges = $('edges');
   const copy = value => structuredClone(value);
   // Generalized Advantage Estimation, Schulman et al., Eq. 16: https://arxiv.org/abs/1506.02438
-  const gaeFormula = String.raw`$$\begin{aligned}
-\hat{A}^{\mathrm{GAE}(\gamma,\lambda)}_t &= \sum_{l=0}^{\infty}(\gamma\lambda)^l\delta^V_{t+l} \\
-\delta^V_t &= r_t+\gamma V(s_{t+1})-V(s_t)
-\end{aligned}$$`;
+  const gaeFormula = SAMPLE_FORMULA;
   const messages = {
     en: {
-      untitled: 'Untitled map', root: 'Start with an idea', question: 'Ask a good question', try: 'Try something', learn: 'Make it better',
+      untitled: 'Untitled map', root: '', question: '', try: '', learn: '',
       math: gaeFormula,
       resizeColumn: 'Resize node column', child: 'Child', sibling: 'Sibling', outline: 'Outline', showOutline: 'Show outline', hideOutline: 'Hide outline',
       undo: 'Undo', redo: 'Redo', edit: 'Edit node', remove: 'Delete branch', fit: 'Fit map', zoomIn: 'Zoom in', zoomOut: 'Zoom out', more: 'More node actions',
@@ -30,7 +26,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
       canvas: 'Interactive mind map', tree: 'Mind map nodes', actions: 'Selected node actions', language: 'Switch to Chinese',
     },
     zh: {
-      untitled: '未命名导图', root: '从一个想法开始', question: '先问一个好问题', try: '动手试试看', learn: '让它更好一点',
+      untitled: '未命名导图', root: '', question: '', try: '', learn: '',
       math: gaeFormula,
       resizeColumn: '调整节点列宽', child: '子节点', sibling: '同级', outline: '大纲', showOutline: '打开大纲', hideOutline: '关闭大纲',
       undo: '撤销', redo: '重做', edit: '编辑节点', remove: '删除分支', fit: '适应画布', zoomIn: '放大', zoomOut: '缩小', more: '更多节点操作',
@@ -89,15 +85,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
   let serial = savedSession?.serial || 4, selected = savedSession?.selected || 'try', editing = null, past = savedSession?.past || [], future = savedSession?.future || [], boxes = new Map(), bounds = { width: 1, height: 1 };
   let view = { x: 0, y: 0, scale: 1 }, pan = null, drag = null, saveTimer, anchor = null, ignoreDragClick = false;
   const measureContext = document.createElement('canvas').getContext('2d');
-  function seed() {
-    return {
-      root: { id: 'root', text: t().root, seedKey: 'root', children: ['question', 'try', 'learn', 'math'] },
-      question: { id: 'question', text: t().question, seedKey: 'question', children: [] },
-      try: { id: 'try', text: t().try, seedKey: 'try', children: [] },
-      learn: { id: 'learn', text: t().learn, seedKey: 'learn', children: [] },
-      math: { id: 'math', text: t().math, seedKey: 'math', children: [] },
-    };
-  }
+  const seed = createSeed;
   let nodes = savedSession?.nodes || seed();
   let columnWidths = savedSession?.columnWidths || {}, columnResize = null;
   function matchesSeed(template) {
@@ -109,12 +97,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     });
   }
   // Refresh only untouched old examples; never replace a visitor's work or undo history.
-  const previousSeed = seed();
-  delete previousSeed.math;
-  previousSeed.root.children = ['question', 'try', 'learn'];
-  const previousMathSeed = seed();
-  previousMathSeed.math.text = `${language === 'zh' ? '广义优势估计' : 'Generalized advantage estimation'}\n${gaeFormula}`;
-  if (savedSession && !past.length && !future.length && !Object.keys(columnWidths).length && (matchesSeed(previousSeed) || matchesSeed(previousMathSeed))) nodes = seed();
+  if (savedSession && !past.length && !future.length && !Object.keys(columnWidths).length && isPreviousSeed(nodes)) nodes = seed();
   const isSeedMap = () => !Object.keys(columnWidths).length && matchesSeed(seed());
   const canRestoreView = !!savedSession?.view && !isSeedMap();
   let needsInitialFit = !canRestoreView;
@@ -188,6 +171,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
   function connector(from, to, rootBranch) {
     return treeConnector({ x: from.x + from.width, y: from.y + from.height / 2 }, { x: to.x - 2, y: to.y + to.height / 2 }, rootBranch).path;
   }
+  let hasRendered = false;
   function render() {
     const ordered = layout(), keep = new Set(ordered.map(node => node.id));
     for (const element of [...nodeLayer.children]) if (!keep.has(element.dataset.id)) {
@@ -197,7 +181,7 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
       const box = boxes.get(node.id);
       let element = nodeLayer.querySelector(`[data-id="${node.id}"]`);
       if (!element) {
-        element = document.createElement('div'); element.className = 'mind-node node-enter'; element.dataset.id = node.id;
+        element = document.createElement('div'); element.className = hasRendered ? 'mind-node node-enter' : 'mind-node'; element.dataset.id = node.id;
         element.setAttribute('role', 'treeitem'); nodeLayer.append(element);
         setTimeout(() => element.classList.remove('node-enter'), 180);
       }
@@ -244,11 +228,11 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     }
     renderEdges(ordered);
     $('connections').setAttribute('width', String(bounds.width + 40)); $('connections').setAttribute('height', String(bounds.height + 40));
-    $('document-title').textContent = documentName(); $('document-title').title = documentName();
+    $('document-title').textContent = nodes.root.text.trim() ? documentName() : ''; $('document-title').title = documentName();
     $('undo').disabled = !past.length && !(editing && !editing.fresh && nodes[editing.id].text !== editing.original);
     $('redo').disabled = !future.length;
     updateNodeActions();
-    renderOutline(ordered); applyView();
+    renderOutline(ordered); applyView(); hasRendered = true;
   }
   function renderEdges(ordered = traversal(), offset = { x: 0, y: 0 }, drop = null) {
     edges.replaceChildren();
@@ -619,8 +603,12 @@ await Promise.allSettled([initializeMathFonts(), document.fonts.load('14px "URW 
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(() => syncCanvasView());
   }).observe(canvas);
-  document.fonts.ready.then(() => {
+  function refreshFontMetrics() {
+    measureFont = null;
     rememberAnchor(); render();
     if (isSeedMap()) fit();
-  });
+  }
+  // Paint immediately; only the faces actually used by the visible equation load.
+  document.fonts.ready.then(refreshFontMetrics);
+  document.fonts.addEventListener('loadingdone', refreshFontMetrics);
 })();
